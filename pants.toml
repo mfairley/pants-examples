@@ -1,0 +1,16 @@
+[GLOBAL]
+pants_version = "2.29.1"
+backend_packages = [
+  "pants.backend.python",
+]
+
+[environments-preview.names]
+python = "//:python"
+
+[python]
+interpreter_constraints = ["==3.13.*"]
+enable_resolves = true
+default_resolve = "default"
+
+[python.resolves]
+default = "default.lock"
