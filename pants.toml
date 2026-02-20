@@ -1,0 +1,71 @@
+[GLOBAL]
+pants_version = "2.29.0"
+backend_packages = [
+  "pants.backend.docker",
+  "pants.backend.python",
+  "pants.backend.codegen.protobuf.python",
+  "pants.backend.experimental.python.lint.ruff.format",
+  "pants.backend.experimental.python.lint.ruff.check",
+  "pants.backend.experimental.python.typecheck.pyright",
+]
+
+[environments-preview.names]
+python = "//:python"
+
+## Docker ------------------------------------------------------------
+##  Docker registries and build/run config
+## -------------------------------------------------------------------
+[docker.registries.compant]
+address = "%(env.DOCKER_REGISTRY_ADDRESS)s"
+repository = "%(env.CLOUDSDK_CORE_PROJECT)s/docker/{directory}"
+default = true
+
+[docker]
+use_buildx = true
+env_vars = [
+  "DOCKER_CONFIG=%(env.DOCKER_CONFIG)s",
+  "CLOUDSDK_CONFIG=%(env.CLOUDSDK_CONFIG)s",
+]
+tools = [
+  "docker-credential-osxkeychain",
+  "docker-credential-desktop",
+  "docker-credential-gcloud",
+  "dirname",
+  "readlink",
+  "python",
+]
+build_args = ["PORT=%(env.PORT)s", "DOCKER_ROOT_DIR=%(env.DOCKER_ROOT_DIR)s"]
+run_args = [
+  "--platform %(env.DOCKER_RUN_PLATFORM)s",
+  "-p %(env.PORT)s:%(env.PORT)s",
+]
+
+[dockerfile-parser]
+use_rust_parser = true
+
+## Tests -------------------------------------------------------------
+##  Test environment config
+## -------------------------------------------------------------------
+[test]
+extra_env_vars = []
+
+## Python ------------------------------------------------------------
+##  Python configuration
+## -------------------------------------------------------------------
+[python]
+interpreter_constraints = ["==3.13.*"]
+enable_resolves = true
+default_resolve = "default"
+
+[python.resolves]
+default = "third_party/python/default.lock"
+
+[export]
+resolve = ["default"]
+py_generated_sources_in_resolve = ['default']
+
+[pytest]
+install_from_resolve = "default"
+
+[python-protobuf]
+mypy_plugin = true
